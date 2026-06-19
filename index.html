@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voxel Dog Fighter</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="hud-top">
+      <div id="score-display">SCORE <span id="score">0</span></div>
+      <div id="combo-display" class="hidden">COMBO x<span id="combo">1</span></div>
+      <div id="wave-display">WAVE <span id="wave">1</span></div>
+    </div>
+    <div id="health-bar-wrap">
+      <div id="health-bar"></div>
+      <span id="health-label">SHIELD</span>
+    </div>
+    <canvas id="radar" width="120" height="120"></canvas>
+    <div id="crosshair">+</div>
+    <div id="controls-hint">WASD fly · Q/E roll · SHIFT boost · SPACE fire · P pause</div>
+  </div>
+
+  <div id="overlay">
+    <div id="menu-screen" class="screen active">
+      <h1>VOXEL DOG FIGHTER</h1>
+      <p class="subtitle">Arcade sky combat — blocky style</p>
+      <button id="btn-start" class="btn">START MISSION</button>
+      <div class="controls-list">
+        <p><kbd>W/S</kbd> Pitch &nbsp; <kbd>A/D</kbd> Yaw &nbsp; <kbd>Q/E</kbd> Roll</p>
+        <p><kbd>SHIFT</kbd> Boost &nbsp; <kbd>CTRL</kbd> Brake &nbsp; <kbd>SPACE</kbd> Fire</p>
+      </div>
+    </div>
+    <div id="pause-screen" class="screen">
+      <h2>PAUSED</h2>
+      <button id="btn-resume" class="btn">RESUME</button>
+      <button id="btn-quit" class="btn btn-secondary">QUIT</button>
+    </div>
+    <div id="gameover-screen" class="screen">
+      <h2>MISSION FAILED</h2>
+      <p id="final-score">SCORE: 0</p>
+      <p id="final-wave">WAVE REACHED: 1</p>
+      <button id="btn-restart" class="btn">TRY AGAIN</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
