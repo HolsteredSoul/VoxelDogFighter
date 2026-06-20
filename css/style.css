@@ -18,6 +18,11 @@ body {
   height: 100vh;
 }
 
+/* Hide the OS cursor over the game; the crosshair is the aim indicator. */
+body.playing #game-canvas {
+  cursor: none;
+}
+
 #hud {
   position: fixed;
   inset: 0;
@@ -41,12 +46,18 @@ body {
   font-weight: 700;
   letter-spacing: 2px;
   text-shadow: 0 0 8px rgba(0, 200, 255, 0.6);
+  white-space: nowrap;
 }
 
 #score-display span,
-#wave-display span {
+#wave-display span,
+#best-display span {
   color: #00e5ff;
   font-size: 20px;
+}
+
+#best-display span {
+  color: #ffd24d;
 }
 
 #combo-display {
@@ -101,6 +112,20 @@ body {
   box-shadow: 0 0 10px rgba(255, 50, 50, 0.8);
 }
 
+/* Low-health warning */
+#health-bar-wrap.low #health-bar {
+  animation: lowhealth 0.6s ease-in-out infinite alternate;
+}
+#health-bar-wrap.low #health-label {
+  color: #ff5555;
+  opacity: 1;
+}
+
+@keyframes lowhealth {
+  from { box-shadow: 0 0 4px rgba(255, 40, 40, 0.4); }
+  to { box-shadow: 0 0 16px rgba(255, 40, 40, 1); }
+}
+
 #radar {
   position: absolute;
   bottom: 24px;
@@ -119,6 +144,37 @@ body {
   color: rgba(0, 229, 255, 0.5);
   font-weight: 100;
   text-shadow: 0 0 6px rgba(0, 229, 255, 0.8);
+  transition: color 0.08s ease, transform 0.05s ease;
+}
+
+#crosshair.on-target {
+  color: rgba(255, 70, 90, 0.95);
+  text-shadow: 0 0 10px rgba(255, 60, 80, 1);
+  transform: translate(-50%, -50%) scale(1.35);
+}
+
+#popup-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.score-popup {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #00e5ff;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+  animation: floatup 0.9s ease-out forwards;
+}
+
+@keyframes floatup {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.7); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -160%) scale(1); }
 }
 
 #controls-hint {
@@ -129,6 +185,16 @@ body {
   font-size: 11px;
   opacity: 0.35;
   letter-spacing: 1px;
+}
+
+/* Red damage flash when the player is hit */
+#damage-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 140px 40px rgba(255, 20, 20, 0.85);
 }
 
 #overlay {
@@ -151,7 +217,7 @@ body {
   text-align: center;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
 
 .screen.active {
@@ -177,7 +243,31 @@ h2 {
   font-size: 16px;
   opacity: 0.6;
   letter-spacing: 2px;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
+}
+
+.best-line {
+  font-size: 15px;
+  letter-spacing: 2px;
+  opacity: 0.85;
+}
+
+.best-line span {
+  color: #ffd24d;
+  font-weight: 700;
+}
+
+#new-best {
+  color: #ffd24d;
+  font-size: 22px;
+  letter-spacing: 4px;
+  font-weight: 800;
+  text-shadow: 0 0 16px rgba(255, 200, 60, 0.7);
+  animation: pulse 0.4s ease infinite alternate;
+}
+
+#new-best.hidden {
+  display: none;
 }
 
 .btn {
@@ -199,6 +289,11 @@ h2 {
   box-shadow: 0 0 20px rgba(0, 200, 255, 0.6);
 }
 
+.btn .hint {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
 .btn-secondary {
   background: linear-gradient(135deg, #334455, #556677);
   font-size: 14px;
@@ -206,10 +301,10 @@ h2 {
 }
 
 .controls-list {
-  margin-top: 24px;
+  margin-top: 20px;
   font-size: 13px;
   opacity: 0.5;
-  line-height: 1.8;
+  line-height: 1.9;
 }
 
 kbd {
@@ -227,4 +322,48 @@ kbd {
 
 #final-score span, #final-wave span {
   color: #00e5ff;
+}
+
+/* Settings panel */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 340px;
+  margin: 8px 0 18px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  letter-spacing: 1px;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.setting-row > span:first-child {
+  opacity: 0.85;
+}
+
+.setting-row input[type="range"] {
+  flex: 1;
+  accent-color: #00ccff;
+  cursor: pointer;
+}
+
+.setting-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #00ccff;
+  cursor: pointer;
+}
+
+.setting-val {
+  width: 32px;
+  text-align: right;
+  color: #00e5ff;
+  font-variant-numeric: tabular-nums;
 }

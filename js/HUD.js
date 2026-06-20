@@ -5,67 +5,128 @@ export class HUD {
     this.comboEl = document.getElementById('combo');
     this.comboWrap = document.getElementById('combo-display');
     this.waveEl = document.getElementById('wave');
+    this.bestEl = document.getElementById('best');
     this.healthBar = document.getElementById('health-bar');
+    this.healthWrap = document.getElementById('health-bar-wrap');
     this.radarCanvas = document.getElementById('radar');
     this.radarCtx = this.radarCanvas.getContext('2d');
+    this.crosshair = document.getElementById('crosshair');
+    this.popupLayer = document.getElementById('popup-layer');
+    this.vignette = document.getElementById('damage-vignette');
 
     this.overlay = document.getElementById('overlay');
     this.menuScreen = document.getElementById('menu-screen');
     this.pauseScreen = document.getElementById('pause-screen');
     this.gameoverScreen = document.getElementById('gameover-screen');
+    this.settingsScreen = document.getElementById('settings-screen');
+
+    this.menuBestEl = document.querySelector('#menu-best span');
     this.finalScoreEl = document.getElementById('final-score');
     this.finalWaveEl = document.getElementById('final-wave');
+    this.finalBestEl = document.querySelector('#final-best span');
+    this.newBestEl = document.getElementById('new-best');
 
     this.btnStart = document.getElementById('btn-start');
     this.btnResume = document.getElementById('btn-resume');
     this.btnQuit = document.getElementById('btn-quit');
     this.btnRestart = document.getElementById('btn-restart');
+    this.btnSettings = document.getElementById('btn-settings');
+    this.btnSettingsPause = document.getElementById('btn-settings-pause');
+    this.btnSettingsBack = document.getElementById('btn-settings-back');
   }
 
-  showMenu() {
+  showMenu(best = 0) {
     this.el.classList.add('hidden');
     this.overlay.classList.remove('hidden');
+    this.menuBestEl.textContent = best;
+    document.body.classList.remove('playing');
     this._showScreen(this.menuScreen);
   }
 
   showPlaying() {
     this.el.classList.remove('hidden');
     this.overlay.classList.add('hidden');
+    document.body.classList.add('playing');
   }
 
   showPause() {
     this.overlay.classList.remove('hidden');
+    document.body.classList.remove('playing');
     this._showScreen(this.pauseScreen);
   }
 
-  showGameOver(score, wave) {
+  showGameOver(score, wave, best, isNewBest) {
     this.el.classList.add('hidden');
     this.overlay.classList.remove('hidden');
+    document.body.classList.remove('playing');
     this.finalScoreEl.textContent = `SCORE: ${score}`;
     this.finalWaveEl.textContent = `WAVE REACHED: ${wave}`;
+    this.finalBestEl.textContent = best;
+    this.newBestEl.classList.toggle('hidden', !isNewBest);
     this._showScreen(this.gameoverScreen);
   }
 
+  showSettings() {
+    this.overlay.classList.remove('hidden');
+    document.body.classList.remove('playing');
+    this._showScreen(this.settingsScreen);
+  }
+
   _showScreen(screen) {
-    [this.menuScreen, this.pauseScreen, this.gameoverScreen].forEach(s => s.classList.remove('active'));
+    [this.menuScreen, this.pauseScreen, this.gameoverScreen, this.settingsScreen]
+      .forEach((s) => s.classList.remove('active'));
     screen.classList.add('active');
   }
 
-  update(score, combo, wave, health, maxHealth, playerPos, enemies) {
-    this.scoreEl.textContent = score;
-    this.waveEl.textContent = wave;
+  update(s) {
+    this.scoreEl.textContent = s.score;
+    this.waveEl.textContent = s.wave;
+    this.bestEl.textContent = s.best;
 
-    if (combo > 1) {
+    if (s.combo > 1) {
       this.comboWrap.classList.remove('hidden');
-      this.comboEl.textContent = combo;
+      this.comboEl.textContent = s.combo;
     } else {
       this.comboWrap.classList.add('hidden');
     }
 
-    const pct = (health / maxHealth) * 100;
+    const pct = (s.health / s.maxHealth) * 100;
     this.healthBar.style.setProperty('--health', `${pct}%`);
+    this.healthWrap.classList.toggle('low', !!s.lowHealth);
 
-    this._drawRadar(playerPos, enemies);
+    if (s.mouseEnabled) {
+      this.crosshair.style.left = `${s.mouseX}px`;
+      this.crosshair.style.top = `${s.mouseY}px`;
+    } else {
+      this.crosshair.style.left = '50%';
+      this.crosshair.style.top = '50%';
+    }
+    this.crosshair.classList.toggle('on-target', !!s.onTarget);
+
+    this._drawRadar(s.playerPos, s.enemies);
+  }
+
+  flashDamage(intensity = 0.6) {
+    const v = this.vignette;
+    v.style.transition = 'none';
+    v.style.opacity = String(intensity);
+    void v.offsetWidth; // force reflow so the fade re-triggers
+    v.style.transition = 'opacity 0.5s ease';
+    v.style.opacity = '0';
+  }
+
+  popup(x, y, text, color) {
+    const d = document.createElement('div');
+    d.className = 'score-popup';
+    d.textContent = text;
+    d.style.left = `${x}px`;
+    d.style.top = `${y}px`;
+    if (color) d.style.color = color;
+    this.popupLayer.appendChild(d);
+    d.addEventListener('animationend', () => d.remove());
+    if (this.popupLayer.childElementCount > 24) {
+      this.popupLayer.firstChild.remove();
+    }
   }
 
   _drawRadar(playerPos, enemies) {
@@ -106,4 +167,9 @@ export class HUD {
   onResume(cb) { this.btnResume.addEventListener('click', cb); }
   onQuit(cb) { this.btnQuit.addEventListener('click', cb); }
   onRestart(cb) { this.btnRestart.addEventListener('click', cb); }
+  onSettings(cb) {
+    this.btnSettings.addEventListener('click', cb);
+    this.btnSettingsPause.addEventListener('click', cb);
+  }
+  onSettingsBack(cb) { this.btnSettingsBack.addEventListener('click', cb); }
 }

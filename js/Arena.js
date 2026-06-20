@@ -6,10 +6,12 @@ export class Arena {
   constructor(scene) {
     this.scene = scene;
     this.bounds = { x: 400, y: 200, z: 400 };
+    this.obstacles = [];
     this._buildSky();
     this._buildGround();
     this._buildClouds();
     this._buildIslands();
+    this._buildObstacles();
   }
 
   _buildSky() {
@@ -86,6 +88,48 @@ export class Arena {
       );
       this.scene.add(island);
     }
+  }
+
+  // Floating voxel rocks placed INSIDE the flight volume so they are real
+  // hazards (the decorative islands above sit below the play area). Each
+  // exposes a position + sphere radius for collision in Game.
+  _buildObstacles() {
+    const rockMat = new THREE.MeshLambertMaterial({ color: 0x7a6a55 });
+    const mossMat = new THREE.MeshLambertMaterial({ color: 0x5a8a3a });
+    let placed = 0;
+    let guard = 0;
+    while (placed < 6 && guard++ < 60) {
+      const x = rand(-260, 260);
+      const z = rand(-260, 260);
+      const y = rand(30, 90);
+      // Keep a clear bubble around the spawn point (0,40,0).
+      if (Math.hypot(x, y - 40, z) < 90) continue;
+
+      const group = new THREE.Group();
+      const w = rand(10, 18), h = rand(10, 20), d = rand(10, 18);
+      const core = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), rockMat);
+      core.castShadow = true;
+      group.add(core);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(w * 0.9, rand(2, 4), d * 0.9), mossMat);
+      cap.position.y = h / 2;
+      group.add(cap);
+      for (let j = 0; j < 2; j++) {
+        const chunk = new THREE.Mesh(
+          new THREE.BoxGeometry(rand(3, 6), rand(3, 8), rand(3, 6)), rockMat
+        );
+        chunk.position.set(rand(-w / 2, w / 2), rand(-h / 2, 0), rand(-d / 2, d / 2));
+        group.add(chunk);
+      }
+      group.position.set(x, y, z);
+      this.scene.add(group);
+
+      this.obstacles.push({ position: group.position, radius: Math.max(w, d) * 0.5 + 2 });
+      placed++;
+    }
+  }
+
+  getObstacles() {
+    return this.obstacles;
   }
 
   clampPosition(pos) {

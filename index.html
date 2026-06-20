@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Voxel Dog Fighter — fast arcade voxel airplane dogfighting in the browser. Mouse + keyboard." />
+  <meta name="theme-color" content="#4488cc" />
   <title>Voxel Dog Fighter</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%234488cc'/%3E%3Crect x='6' y='2' width='4' height='12' fill='%23ffcc00'/%3E%3Crect x='2' y='6' width='12' height='3' fill='%231166aa'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="css/style.css" />
   <script type="importmap">
   {
@@ -21,6 +24,7 @@
       <div id="score-display">SCORE <span id="score">0</span></div>
       <div id="combo-display" class="hidden">COMBO x<span id="combo">1</span></div>
       <div id="wave-display">WAVE <span id="wave">1</span></div>
+      <div id="best-display">BEST <span id="best">0</span></div>
     </div>
     <div id="health-bar-wrap">
       <div id="health-bar"></div>
@@ -28,29 +32,68 @@
     </div>
     <canvas id="radar" width="120" height="120"></canvas>
     <div id="crosshair">+</div>
-    <div id="controls-hint">WASD fly · Q/E roll · SHIFT boost · SPACE fire · P pause</div>
+    <div id="popup-layer"></div>
+    <div id="controls-hint">MOUSE / WASD fly &middot; Q/E roll &middot; SHIFT boost &middot; CTRL brake &middot; LMB / SPACE fire &middot; P pause</div>
   </div>
+
+  <div id="damage-vignette"></div>
 
   <div id="overlay">
     <div id="menu-screen" class="screen active">
       <h1>VOXEL DOG FIGHTER</h1>
       <p class="subtitle">Arcade sky combat — blocky style</p>
+      <p id="menu-best" class="best-line">BEST <span>0</span></p>
       <button id="btn-start" class="btn">START MISSION</button>
+      <button id="btn-settings" class="btn btn-secondary">SETTINGS</button>
       <div class="controls-list">
-        <p><kbd>W/S</kbd> Pitch &nbsp; <kbd>A/D</kbd> Yaw &nbsp; <kbd>Q/E</kbd> Roll</p>
-        <p><kbd>SHIFT</kbd> Boost &nbsp; <kbd>CTRL</kbd> Brake &nbsp; <kbd>SPACE</kbd> Fire</p>
+        <p><kbd>Mouse</kbd> aim &nbsp; <kbd>W/S</kbd> pitch &nbsp; <kbd>A/D</kbd> yaw &nbsp; <kbd>Q/E</kbd> roll</p>
+        <p><kbd>Shift</kbd> boost &nbsp; <kbd>Ctrl</kbd> brake &nbsp; <kbd>LMB</kbd>/<kbd>Space</kbd> fire</p>
+        <p><kbd>P</kbd>/<kbd>Esc</kbd> pause &nbsp; <kbd>M</kbd> mouse &nbsp; <kbd>Y</kbd> invert-Y &nbsp; <kbd>N</kbd> mute</p>
       </div>
     </div>
+
     <div id="pause-screen" class="screen">
       <h2>PAUSED</h2>
       <button id="btn-resume" class="btn">RESUME</button>
+      <button id="btn-settings-pause" class="btn btn-secondary">SETTINGS</button>
       <button id="btn-quit" class="btn btn-secondary">QUIT</button>
     </div>
+
     <div id="gameover-screen" class="screen">
       <h2>MISSION FAILED</h2>
+      <p id="new-best" class="hidden">NEW BEST!</p>
       <p id="final-score">SCORE: 0</p>
       <p id="final-wave">WAVE REACHED: 1</p>
-      <button id="btn-restart" class="btn">TRY AGAIN</button>
+      <p id="final-best" class="best-line">BEST <span>0</span></p>
+      <button id="btn-restart" class="btn">TRY AGAIN <span class="hint">(R)</span></button>
+    </div>
+
+    <div id="settings-screen" class="screen">
+      <h2>SETTINGS</h2>
+      <div class="settings-list">
+        <label class="setting-row">
+          <span>Mouse sensitivity</span>
+          <input type="range" id="set-sens" min="0.4" max="2" step="0.1" value="1" />
+          <span id="set-sens-val" class="setting-val">1.0</span>
+        </label>
+        <label class="setting-row">
+          <span>Mouse steering</span>
+          <input type="checkbox" id="set-mouse" checked />
+        </label>
+        <label class="setting-row">
+          <span>Invert Y (mouse)</span>
+          <input type="checkbox" id="set-invert" />
+        </label>
+        <label class="setting-row">
+          <span>Mouse-wheel throttle</span>
+          <input type="checkbox" id="set-wheel" />
+        </label>
+        <label class="setting-row">
+          <span>Mute sound</span>
+          <input type="checkbox" id="set-mute" />
+        </label>
+      </div>
+      <button id="btn-settings-back" class="btn">BACK</button>
     </div>
   </div>
 

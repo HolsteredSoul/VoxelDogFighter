@@ -13,6 +13,7 @@ export class Player {
       pitchRate: 2.0,
       yawRate: 1.6,
       rollRate: 3.0,
+      autoBank: 0.5, // bank visually into turns
     });
 
     this.alive = true;
@@ -21,15 +22,20 @@ export class Player {
     this.hitRadius = 2.5;
     this.fireCooldown = 0;
     this.fireRate = 0.12;
+    this.ramCooldown = 0;   // i-frames after a mid-air collision
+    this.envCooldown = 0;   // i-frames after scraping an obstacle
     this.position = this.flight.position;
     this.rotation = this.flight.rotation;
   }
 
   reset() {
-    this.flight.reset(this.flight.position.set(0, 40, 0), 0);
+    this.flight.position.set(0, 40, 0);
+    this.flight.reset(this.flight.position, 0);
     this.alive = true;
     this.health = this.maxHealth;
     this.fireCooldown = 0;
+    this.ramCooldown = 0;
+    this.envCooldown = 0;
   }
 
   update(dt, input, arena) {
@@ -42,6 +48,8 @@ export class Player {
     this.mesh.rotation.copy(this.flight.rotation);
 
     if (this.fireCooldown > 0) this.fireCooldown -= dt;
+    if (this.ramCooldown > 0) this.ramCooldown -= dt;
+    if (this.envCooldown > 0) this.envCooldown -= dt;
   }
 
   canFire() {

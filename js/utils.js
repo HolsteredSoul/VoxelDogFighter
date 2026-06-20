@@ -17,6 +17,31 @@ export function forwardFromRotation(rot) {
   return v;
 }
 
+// --- localStorage helpers (guarded; private mode / disabled storage throws) ---
+export function loadNum(key, def = 0) {
+  try {
+    const v = localStorage.getItem(key);
+    if (v == null) return def;
+    const n = parseFloat(v);
+    return Number.isFinite(n) ? n : def;
+  } catch (_) { return def; }
+}
+
+export function saveNum(key, val) {
+  try { localStorage.setItem(key, String(val)); } catch (_) {}
+}
+
+export function loadJSON(key, def) {
+  try {
+    const v = localStorage.getItem(key);
+    return v == null ? def : JSON.parse(v);
+  } catch (_) { return def; }
+}
+
+export function saveJSON(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+}
+
 export class ObjectPool {
   constructor(factory, reset, size = 32) {
     this.factory = factory;

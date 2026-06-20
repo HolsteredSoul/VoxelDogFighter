@@ -24,7 +24,7 @@ export class Projectile {
     this.damage = damage;
     this.mesh.position.copy(position);
     this.velocity.copy(direction).normalize().multiplyScalar(this.speed);
-    this.mesh.lookAt(position.clone().add(direction));
+    this.mesh.lookAt(position.x + direction.x, position.y + direction.y, position.z + direction.z);
     if (color !== undefined) {
       this.mesh.material.color.setHex(color);
     }
@@ -37,7 +37,7 @@ export class Projectile {
       this.deactivate();
       return;
     }
-    this.mesh.position.add(this.velocity.clone().multiplyScalar(dt));
+    this.mesh.position.addScaledVector(this.velocity, dt);
   }
 
   deactivate() {
@@ -52,13 +52,17 @@ export class ProjectileManager {
     this.pool = [];
     this.active = [];
     for (let i = 0; i < 80; i++) {
-      const p = new Projectile();
-      this.pool.push(p);
+      this.pool.push(new Projectile());
     }
   }
 
   spawn(position, direction, owner, damage = 10, color) {
-    const p = this.pool.find(p => !p.active) || new Projectile();
+    let p = this.pool.find((q) => !q.active);
+    if (!p) {
+      // Overflow: grow the pool so the extra projectile is re-used later too.
+      p = new Projectile();
+      this.pool.push(p);
+    }
     p.fire(position, direction, owner, damage, color);
     if (!this.active.includes(p)) {
       this.active.push(p);

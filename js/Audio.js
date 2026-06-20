@@ -2,26 +2,34 @@ export class Audio {
   constructor() {
     this.ctx = null;
     this.enabled = false;
+    this.muted = false;
+    this.master = null;
     this._engineOsc = null;
     this._engineGain = null;
   }
 
   init() {
-    if (this.ctx) return;
-    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    // Create the context + master bus once; (re)start the engine every game.
+    if (!this.ctx) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.muted ? 0 : 1;
+      this.master.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
     this.enabled = true;
     this._startEngine();
   }
 
   _startEngine() {
-    if (!this.ctx) return;
+    if (!this.ctx || this._engineOsc) return;
     this._engineOsc = this.ctx.createOscillator();
     this._engineGain = this.ctx.createGain();
     this._engineOsc.type = 'sawtooth';
     this._engineOsc.frequency.value = 60;
     this._engineGain.gain.value = 0.03;
     this._engineOsc.connect(this._engineGain);
-    this._engineGain.connect(this.ctx.destination);
+    this._engineGain.connect(this.master);
     this._engineOsc.start();
   }
 
@@ -41,7 +49,7 @@ export class Audio {
     gain.gain.value = volume;
     gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
     osc.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.master);
     osc.start();
     osc.stop(this.ctx.currentTime + duration);
   }
@@ -67,13 +75,23 @@ export class Audio {
     source.buffer = buffer;
     gain.gain.value = 0.15;
     source.connect(gain);
-    gain.connect(this.ctx.destination);
+    gain.connect(this.master);
     source.start();
   }
 
   playWaveStart() {
     this._playTone(523, 0.15, 'sine', 0.1);
     setTimeout(() => this._playTone(659, 0.15, 'sine', 0.1), 150);
+  }
+
+  setMuted(m) {
+    this.muted = !!m;
+    if (this.master) this.master.gain.value = this.muted ? 0 : 1;
+  }
+
+  toggleMute() {
+    this.setMuted(!this.muted);
+    return this.muted;
   }
 
   stopEngine() {
